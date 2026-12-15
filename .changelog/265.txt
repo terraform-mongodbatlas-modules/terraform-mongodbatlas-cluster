@@ -1,0 +1,7 @@
+```release-note:bug
+variable/ebs_volume_type: Applies the root value to AWS regions only so that multi-cloud clusters no longer fail with `Provider produced inconsistent result after apply`
+```
+
+```release-note:enhancement
+variable/regions: Rejects `ebs_volume_type` in regions that are not AWS
+```
