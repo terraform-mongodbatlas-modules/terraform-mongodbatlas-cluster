@@ -3,5 +3,5 @@ variable/ebs_volume_type: Applies the root value to AWS regions only so that mul
 ```
 
 ```release-note:enhancement
-variable/regions: Rejects `ebs_volume_type` in regions that are not AWS
+variable/regions: Fails at plan time instead of during apply when `ebs_volume_type` is set in a region that is not AWS
 ```
