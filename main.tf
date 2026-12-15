@@ -358,6 +358,17 @@ locals {
     ]) ? "" : "List electable regions (node_count) first within each replica set, shard, or zone. replication_specs[${gi}] lists an analytics-only or read-only-only region before an electable region."
   ]
 
+  # ebs_volume_type is an AWS-only attribute: Atlas returns it empty for Azure and GCP regions, which fails the apply.
+  # The root value is therefore used only for AWS regions.
+  region_ebs_volume_types = [
+    for group in local.grouped_regions : [
+      for r in group : try(coalesce(
+        r.ebs_volume_type,
+        (r.provider_name != null ? r.provider_name : var.provider_name) == "AWS" ? var.ebs_volume_type : null,
+      ), null)
+    ]
+  ]
+
   # one replication_spec created per group in local.grouped_regions
   replication_specs_built = tolist([
     for gi in range(length(local.grouped_regions)) : {
@@ -377,7 +388,7 @@ locals {
             # they are also not required by the API
             disk_iops       = try(coalesce(r.disk_iops, var.disk_iops), null)
             disk_size_gb    = try(coalesce(r.disk_size_gb, var.disk_size_gb), null)
-            ebs_volume_type = try(coalesce(r.ebs_volume_type, var.ebs_volume_type), null)
+            ebs_volume_type = local.region_ebs_volume_types[gi][region_index]
             # instance_size is required by the API until effective fields are supported
             instance_size = local.auto_scaling_compute_enabled ? module.autoscaling_instance_size["electable.${gi}.${region_index}"].instance_size : coalesce(r.instance_size, var.instance_size, local.DEFAULT_INSTANCE_SIZE)
             node_count    = r.node_count
@@ -386,7 +397,7 @@ locals {
           read_only_specs = r.node_count_read_only != null ? {
             disk_iops       = try(coalesce(r.disk_iops, var.disk_iops), null)
             disk_size_gb    = try(coalesce(r.disk_size_gb, var.disk_size_gb), null)
-            ebs_volume_type = try(coalesce(r.ebs_volume_type, var.ebs_volume_type), null)
+            ebs_volume_type = local.region_ebs_volume_types[gi][region_index]
             instance_size   = local.auto_scaling_compute_enabled ? module.autoscaling_instance_size["read_only.${gi}.${region_index}"].instance_size : coalesce(r.instance_size, var.instance_size, local.DEFAULT_INSTANCE_SIZE)
             node_count      = r.node_count_read_only
           } : null
@@ -394,7 +405,7 @@ locals {
           analytics_specs = r.node_count_analytics != null ? {
             disk_iops       = try(coalesce(r.disk_iops, var.disk_iops), null)
             disk_size_gb    = try(coalesce(r.disk_size_gb, var.disk_size_gb), null)
-            ebs_volume_type = try(coalesce(r.ebs_volume_type, var.ebs_volume_type), null)
+            ebs_volume_type = local.region_ebs_volume_types[gi][region_index]
             instance_size   = local.auto_scaling_compute_enabled_analytics ? module.autoscaling_instance_size["analytics.${gi}.${region_index}"].instance_size : coalesce(r.instance_size_analytics, var.instance_size_analytics, local.DEFAULT_INSTANCE_SIZE)
             node_count      = r.node_count_analytics
           } : null
@@ -427,6 +438,9 @@ locals {
     # Root level without manual_compute
     !local.manual_compute && var.disk_iops != null ? ["Cannot use disk_iops without setting instance_size (auto-scaling must be disabled)"] : [],
     !local.manual_compute && var.ebs_volume_type != null ? ["Cannot use ebs_volume_type without setting instance_size (auto-scaling must be disabled)"] : [],
+    # ebs_volume_type is AWS only
+    [for idx, r in local.regions : "Cannot use regions[*].ebs_volume_type in a region that is not AWS: index ${idx} ebs_volume_type=${r.ebs_volume_type}"
+    if r.ebs_volume_type != null && try(coalesce(r.provider_name, var.provider_name) != "AWS", false)],
     # Requires regions set
     var.instance_size != null && local.empty_regions ? ["Cannot use var.instance_size without var.regions"] : [],
     var.auto_scaling != null && local.empty_regions ? ["Cannot use var.auto_scaling without var.regions"] : [],

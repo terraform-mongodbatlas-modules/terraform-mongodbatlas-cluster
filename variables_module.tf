@@ -103,35 +103,26 @@ EOT
 variable "disk_iops" {
   type        = number
   description = <<-EOT
-Only valid for AWS and Azure instances.
+Target IOPS (Input/Output Operations Per Second) for the storage attached to each node. Applies to all regions that don't set `regions[*].disk_iops`.
+
+Requires manual scaling: set `instance_size` and disable compute auto-scaling with `auto_scaling = { compute_enabled = false }`.
+
+This module doesn't validate the value. Atlas supports `disk_iops` in the configurations below. For any other value, Atlas either rejects the request or uses a different value, and then the apply fails with `Provider produced inconsistent result after apply`.
 
 ##### AWS
-Target IOPS (Input/Output Operations Per Second) desired for storage attached to this hardware.
-
-Change this parameter if you:
-
-- set `"replication_specs[n].region_configs[m].provider_name" to "AWS"`.
-- set `"replication_specs[n].region_configs[m].electable_specs.instance_size" to "M30"` or greater (not including `Mxx_NVME` tiers).
-
-- set `"replication_specs[n].region_configs[m].electable_specs.ebs_volume_type" to "PROVISIONED"`.
-
-The maximum input/output operations per second (IOPS) depend on the selected `instance_size` and `disk_size_gb`.
-This parameter defaults to the cluster tier's standard IOPS value.
-Changing this value impacts cluster cost.
-MongoDB Cloud enforces minimum ratios of storage capacity to system memory for given cluster tiers. This keeps cluster performance consistent with large datasets.
-
-- Instance sizes `M10` to `M40` have a ratio of disk capacity to system memory of 60:1.
-- Instance sizes greater than `M40` have a ratio of 120:1.
+- Gen1 instance sizes (`M30` or greater, not including `Mxx_NVME` tiers) with `ebs_volume_type = "PROVISIONED"`: within the allowable range for the selected volume size.
+- Gen2 instance sizes (`M30_GEN_2` or greater) with `ebs_volume_type = "STANDARD"`: between 3000 and 80000.
+- Gen2 instance sizes (`M30_GEN_2` or greater) with `ebs_volume_type = "HIGH_PERFORMANCE"`: within the allowable range for the selected volume size.
 
 ##### Azure
-Target throughput desired for storage attached to your Azure-provisioned cluster. Change this parameter if you:
+- `M40` or greater (not including `Mxx_NVME` tiers), in regions that support [Extended IOPS](https://www.mongodb.com/docs/atlas/customize-storage/#extend-iops-on-azure). The maximum depends on `instance_size` and `disk_size_gb`. Azure doesn't support Gen2 instance sizes.
 
-- set `"replication_specs[n].region_configs[m].provider_name" : "Azure"`.
-- set `"replication_specs[n].region_configs[m].electable_specs.instance_size" : "M40"` or greater not including `Mxx_NVME` tiers.
+##### GCP
+- Gen2 instance sizes (`M30_GEN_2` or greater) only. The minimum is the greater of 3000 and three times `disk_size_gb`. The maximum is the lesser of 500 times `disk_size_gb` and the maximum IOPS for the instance size, up to 160000.
 
-The maximum input/output operations per second (IOPS) depend on the selected `instance_size` and `disk_size_gb`.
-This parameter defaults to the cluster tier's standard IOPS value.
-Changing this value impacts cluster cost.
+In a multi-cloud cluster, use `regions[*].disk_iops` instead: Atlas doesn't accept `disk_iops` for Azure regions in a multi-cloud cluster.
+
+When not set, Atlas uses the cluster tier's standard IOPS value. Changing this value impacts cluster cost.
 EOT
   nullable    = true
   default     = null
@@ -142,7 +133,17 @@ variable "ebs_volume_type" {
   nullable    = true
   default     = null
   description = <<-EOT
-Type of storage you want to attach to your AWS-provisioned cluster.\n\n- `STANDARD` volume types can't exceed the default input/output operations per second (IOPS) rate for the selected volume size. \n\n- `PROVISIONED` volume types must fall within the allowable IOPS range for the selected volume size. You must set this value to (`PROVISIONED`) for NVMe clusters.
+Type of storage attached to the nodes in AWS regions. Applies to all AWS regions that don't set `regions[*].ebs_volume_type`. Azure and GCP regions don't use this value, and you can't set `regions[*].ebs_volume_type` for them.
+
+Requires manual scaling: set `instance_size` and disable compute auto-scaling with `auto_scaling = { compute_enabled = false }`.
+
+Valid values:
+
+- `STANDARD`: gp3 storage. With Gen2 instance sizes, you can set IOPS independently of the storage size with `disk_iops`.
+- `PROVISIONED`: io2 storage. IOPS must fall within the allowable range for the selected volume size. Only Gen1 instance sizes support this value.
+- `HIGH_PERFORMANCE`: io2 storage. IOPS must fall within the allowable range for the selected volume size. Only Gen2 instance sizes support this value.
+
+NVMe clusters require `PROVISIONED` or `HIGH_PERFORMANCE`.
 EOT
 }
 
