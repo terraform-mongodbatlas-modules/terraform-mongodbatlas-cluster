@@ -379,7 +379,7 @@ The disk-related variables depend on different auto-scaling settings:
 2. To set `disk_iops` or `ebs_volume_type`, disable compute auto-scaling and set an instance size: `auto_scaling = {compute_enabled = false}` and `instance_size`
 3. The module doesn't validate which cloud providers, instance sizes, and volume types accept `disk_iops`. See the `disk_iops` and `ebs_volume_type` inputs in the [README](../README.md) for the configurations that Atlas supports.
 
-These rules apply to the `regions` configuration approach. With `replication_specs`, the module passes the disk values to Atlas without validating them.
+These rules apply only to the simplified variables used with the [`regions` configuration approach](#simplified-configuration-regions-variable). With the [`replication_specs` approach](#direct-configuration-replication_specs-variable), disk settings are embedded in the `replication_specs` structure and passed to Atlas as configured.
 
 ### Analytics Node Scaling Limitations
 
