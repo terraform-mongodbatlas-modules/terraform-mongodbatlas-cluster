@@ -1,5 +1,17 @@
 ## (Unreleased)
 
+NOTES:
+
+* example: Updates 02_production_cluster_with_manual_scaling to set provisioned IOPS with `ebs_volume_type` and `disk_iops` ([#265](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/pull/265))
+
+ENHANCEMENTS:
+
+* variable/regions: Fails at plan time instead of during apply when `ebs_volume_type` is set in a region that is not AWS ([#265](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/pull/265))
+
+BUG FIXES:
+
+* variable/ebs_volume_type: Applies the root value to AWS regions only so that multi-cloud clusters no longer fail with `Provider produced inconsistent result after apply` ([#265](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/pull/265))
+
 ## 1.0.0 (October 28, 2026)
 
 BREAKING CHANGES:
