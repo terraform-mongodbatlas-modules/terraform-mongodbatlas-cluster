@@ -1,0 +1,11 @@
+```release-note:bug
+variable/ebs_volume_type: Applies the root value to AWS regions only so that multi-cloud clusters no longer fail with `Provider produced inconsistent result after apply`
+```
+
+```release-note:enhancement
+variable/regions: Fails at plan time instead of during apply when `ebs_volume_type` is set in a region that is not AWS
+```
+
+```release-note:note
+example: Updates 02_production_cluster_with_manual_scaling to set provisioned IOPS with `ebs_volume_type` and `disk_iops`
+```

@@ -201,15 +201,17 @@ Within each item in the `regions` list, you can specify:
   - Required for GEOSHARDED clusters
   - Example: `"US"`, `"EU"`, `"APAC"`
 
-- **`disk_iops`** - Provisioned IOPS for EBS volumes
-  - Only valid when disk auto-scaling is disabled
+- **`disk_iops`** - Target IOPS for the storage attached to each node
+  - Only valid when compute auto-scaling is disabled
+  - Supported on AWS, Azure, and GCP for specific instance sizes and volume types. The module doesn't validate the value
 
 - **`disk_size_gb`** - Disk size in gigabytes
   - Only valid when disk auto-scaling is disabled
 
 - **`ebs_volume_type`** - EBS volume type (AWS only)
-  - Only valid when disk auto-scaling is disabled
-  - Valid values: `"STANDARD"`, `"PROVISIONED"`
+  - Only valid in AWS regions
+  - Only valid when compute auto-scaling is disabled
+  - Valid values: `"STANDARD"`, `"PROVISIONED"`, `"HIGH_PERFORMANCE"`
 
 **Important:** These simplified variables CANNOT be used when using `replication_specs`.
 
@@ -359,7 +361,11 @@ Independent Shard Scaling (ISS) allows different shards to have different instan
 
 ### Disk Configuration Variables
 
-The disk-related variables (`disk_iops`, `disk_size_gb`, `ebs_volume_type`) can only be used when disk auto-scaling is disabled.
+The disk-related variables depend on different auto-scaling settings:
+
+- `disk_size_gb` can only be used when disk auto-scaling is disabled.
+- `disk_iops` and `ebs_volume_type` can only be used when compute auto-scaling is disabled.
+- `ebs_volume_type` applies to AWS regions only. The root `ebs_volume_type` isn't used for Azure or GCP regions, and `regions[*].ebs_volume_type` isn't valid for them.
 
 **When using auto-scaling (default):**
 
@@ -369,10 +375,11 @@ The disk-related variables (`disk_iops`, `disk_size_gb`, `ebs_volume_type`) can 
 
 **For manual disk configuration:**
 
-1. Disable disk auto-scaling, set `auto_scaling = {disk_gb_enabled = false}`
-2. Specify disk variables as needed (`disk_size_gb`, `disk_iops`, etc.)
+1. To set `disk_size_gb`, disable disk auto-scaling: `auto_scaling = {disk_gb_enabled = false}`
+2. To set `disk_iops` or `ebs_volume_type`, disable compute auto-scaling and set an instance size: `auto_scaling = {compute_enabled = false}` and `instance_size`
+3. The module doesn't validate which cloud providers, instance sizes, and volume types accept `disk_iops`. See the `disk_iops` and `ebs_volume_type` inputs in the [README](../README.md) for the configurations that Atlas supports.
 
-This applies to both the `regions` and `replication_specs` configuration approaches.
+These rules apply only to the simplified variables used with the [`regions` configuration approach](#simplified-configuration-regions-variable). With the [`replication_specs` approach](#direct-configuration-replication_specs-variable), disk settings are embedded in the `replication_specs` structure and passed to Atlas as configured.
 
 ### Analytics Node Scaling Limitations
 
