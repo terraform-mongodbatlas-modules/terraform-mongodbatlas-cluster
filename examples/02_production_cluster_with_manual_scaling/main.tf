@@ -4,10 +4,12 @@ module "cluster" {
   auto_scaling = {
     compute_enabled = false
   }
-  instance_size = "M40"
-  name          = "single-region-sharded"
-  project_id    = var.project_id
-  cluster_type  = "SHARDED"
+  instance_size   = "M40"
+  ebs_volume_type = "PROVISIONED" # provisioned IOPS storage, needed to set a custom disk_iops on AWS M40
+  disk_iops       = 3500          # the allowed range depends on the disk size
+  name            = "single-region-sharded"
+  project_id      = var.project_id
+  cluster_type    = "SHARDED"
   regions = [
     {
       name       = "US_EAST_1"
