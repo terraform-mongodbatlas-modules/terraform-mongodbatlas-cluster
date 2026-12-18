@@ -233,14 +233,14 @@ This module includes multiple working examples demonstrating different deploymen
 
 ### Simplified Approach (`regions`) Examples
 
-Most examples in this repository use the simplified `regions` approach. Refer to the [Examples section in the main README](../README.md#examples) which provides two organized tables:
+Most examples in this repository use the simplified `regions` approach. Refer to the [Examples section in the main README](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/README.md#examples) which provides two organized tables:
 
 - **Getting Started Examples** - Production and development cluster configurations
 - **Advanced Examples** - Multi-region, multi-cloud, sharded topologies, analytics nodes, and more
 
 ### Direct Approach (`replication_specs`) Example
 
-See [`examples/09_cluster_using_replication_specs`](../examples/09_cluster_using_replication_specs/) for a complete example of using the `replication_specs` variable directly with manual scaling.
+See [`examples/09_cluster_using_replication_specs`](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/examples/09_cluster_using_replication_specs) for a complete example of using the `replication_specs` variable directly with manual scaling.
 
 ## Migrating from `regions` to `replication_specs`
 
@@ -377,7 +377,7 @@ The disk-related variables depend on different auto-scaling settings:
 
 1. To set `disk_size_gb`, disable disk auto-scaling: `auto_scaling = {disk_gb_enabled = false}`
 2. To set `disk_iops` or `ebs_volume_type`, disable compute auto-scaling and set an instance size: `auto_scaling = {compute_enabled = false}` and `instance_size`
-3. The module doesn't validate which cloud providers, instance sizes, and volume types accept `disk_iops`. See the `disk_iops` and `ebs_volume_type` inputs in the [README](../README.md) for the configurations that Atlas supports.
+3. The module doesn't validate which cloud providers, instance sizes, and volume types accept `disk_iops`. See the `disk_iops` and `ebs_volume_type` inputs in the [README](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/README.md) for the configurations that Atlas supports.
 
 These rules apply only to the simplified variables used with the [`regions` configuration approach](#simplified-configuration-regions-variable). With the [`replication_specs` approach](#direct-configuration-replication_specs-variable), disk settings are embedded in the `replication_specs` structure and passed to Atlas as configured.
 
@@ -454,12 +454,12 @@ Error: When using 'replication_specs', you must set 'regions = []'
 The simplified regions configuration must be explicitly disabled.
 ```
 
-For troubleshooting common issues and additional help, see the FAQ and Troubleshooting sections in the [main README](../README.md#faq).
+For troubleshooting common issues and additional help, see the FAQ and Troubleshooting sections in the [main README](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/README.md#faq).
 
 ## Additional Resources
 
-- **[Main Module README](../README.md)** - Complete module documentation with all variables and outputs
-- **[Examples Directory](../examples/)** - Working examples for all deployment patterns
+- **[Main Module README](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/README.md)** - Complete module documentation with all variables and outputs
+- **[Examples Directory](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/blob/v1.1.0/examples)** - Working examples for all deployment patterns
 - **[Provider Documentation](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs/resources/advanced_cluster)** - Complete resource schema reference
 - **[MongoDB Atlas Documentation](https://www.mongodb.com/docs/atlas/)** - Official Atlas documentation
 
