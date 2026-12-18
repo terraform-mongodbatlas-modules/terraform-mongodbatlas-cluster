@@ -1,5 +1,7 @@
 ## (Unreleased)
 
+## 1.1.0 (December 18, 2026)
+
 NOTES:
 
 * example: Updates 02_production_cluster_with_manual_scaling to set provisioned IOPS with `ebs_volume_type` and `disk_iops` ([#265](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-cluster/pull/265))
